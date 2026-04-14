@@ -3,3 +3,5 @@ flask-sqlalchemy
 flask-cors 
 pandas
 openpyxl
+flask-jwt-extended
+werkzeug
