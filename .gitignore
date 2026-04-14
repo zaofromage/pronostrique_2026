@@ -1,0 +1,20 @@
+# back python
+__pycache__/
+venv/
+env/
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# front react
+node_modules/
+build/
+dist/
+.npm/
+
+# configs et ide
+.env
+.vscode/
+.idea/
+.DS_Store
