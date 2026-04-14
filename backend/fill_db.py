@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS user (
 
 CREATE TABLE IF NOT EXISTS match (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    tour TEXT,
+    tour INTEGER,
     numero INTEGER,
     equipe1 TEXT,
     equipe2 TEXT,

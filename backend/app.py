@@ -49,6 +49,10 @@ class Prono(db.Model):
     user = db.relationship('User', backref=db.backref('prono', lazy=True))
     match = db.relationship('Match', backref=db.backref('prono', lazy=True))
 
+def gagnant_prono(match_id, user_id):
+    p = Prono.query.filter(Prono.match_id == match_id, Prono.user_id == user_id).first()
+    if 
+
 @app.route('/register', methods=['POST'])
 def register():
     data = request.get_json()
@@ -119,9 +123,8 @@ def get_current_prono():
             "numero": m.numero,
             "equipe1": m.equipe1,
             "equipe2": m.equipe2,
-            "finished": m.score1 or m.score2
+            "finished": m.score1 is not None or m.score2 is not None
         },
-
     }
     return jsonify(data), 200
 
@@ -131,13 +134,15 @@ def set_prono():
     user_id = get_jwt_identity()
     user = User.query.filter_by(id=user_id).first()
     data = request.get_json()
+    m = Match.query.filter_by(id=user.id_match_prono_en_cours)
+    finished = m.score1 is not None or m.score2 is not None
     new_prono = Prono(
         user_id=user_id,
         match_id=user.id_match_prono_en_cours,
-        prono_score1=data['prono_score1'],
-        prono_score2=data['prono_score2'],
-        prono_score_peno1=data['prono_score_peno1'],
-        prono_score_peno2=data['prono_score_peno2'],
+        prono_score1= -1 if finished else data['prono_score1'],
+        prono_score2= -1 if finished else data['prono_score2'],
+        prono_score_peno1= -1 if finished else data['prono_score_peno1'],
+        prono_score_peno2= -1 if finished else data['prono_score_peno2'],
     )
     db.session.add(new_prono)
     user.id_match_prono_en_cours += 1
@@ -165,11 +170,13 @@ def set_score():
     user_id = get_jwt_identity()
     user = User.query.filter_by(id=user_id).first()
     if user.pseudo != "zao": return jsonify({"msg": "pas de droit admin"}), 401
+   
     data = request.get_json()
     m = Match.query.filter_by(id=data['match_id']).first()
     m.score1 = data['score1']
     m.score2 = data['score2']
     db.session.commit()
+    return jsonify({"msg": "score changé !"}), 200
 
 if __name__ == '__main__':
     with app.app_context():
