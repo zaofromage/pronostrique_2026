@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - sqlite_data:/app/instance # ça sauvegarde ta db même si tu coupes le pc
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_DEBUG=1
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # empêche windows d'écraser les modules linux
+    environment:
+      - WATCHPACK_POLLING=true # force react à s'actualiser en direct sur windows
+
+volumes:
+  sqlite_data:
